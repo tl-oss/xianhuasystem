@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ flower.name }} - 鲜花商城{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'shop:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'shop:flower_list' %}">全部商品</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'shop:flower_list' %}?category={{ flower.category.id }}">{{ flower.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ flower.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-5">
+            {% if flower.image %}
+            <img src="{{ flower.image.url }}" class="img-fluid flower-detail-img shadow" alt="{{ flower.name }}">
+            {% else %}
+            <div class="flower-detail-img bg-light d-flex align-items-center justify-content-center shadow" style="height: 400px;">
+                <i class="bi bi-flower3 display-1 text-muted"></i>
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-7">
+            <h2>{{ flower.name }}</h2>
+            <p class="text-muted">分类：{{ flower.category.name }}</p>
+            
+            <div class="mb-3">
+                <span class="star-rating">
+                    {% for i in "12345" %}
+                        {% if i <= avg_rating|floatformat:0 %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+                <span class="text-muted ms-2">({{ reviews|length }} 条评价)</span>
+            </div>
+
+            <p class="price display-6 my-4">¥{{ flower.price }}</p>
+
+            <div class="mb-3">
+                <p class="mb-2"><i class="bi bi-box"></i> 库存：<span class="text-success">{{ flower.stock }}</span> 件</p>
+                <p class="mb-2"><i class="bi bi-fire"></i> 销量：{{ flower.sales }} 件</p>
+            </div>
+
+            <div class="mb-4">
+                <h6>商品描述</h6>
+                <p class="text-muted">{{ flower.description }}</p>
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if flower.stock > 0 %}
+                <a href="{% url 'shop:add_to_cart' flower.id %}" class="btn btn-success btn-lg me-2">
+                    <i class="bi bi-cart-plus"></i> 加入购物车
+                </a>
+                {% else %}
+                <button class="btn btn-secondary btn-lg" disabled>
+                    <i class="bi bi-x-circle"></i> 暂时缺货
+                </button>
+                {% endif %}
+            {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-success btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> 登录后购买
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="bi bi-chat-square-text"></i> 商品评价 ({{ reviews|length }})</h3>
+            
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="review-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ review.user.username }}</strong>
+                            <span class="star-rating ms-2">
+                                {% for i in "12345" %}
+                                    {% if i <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ review.created_at|date:"Y-m-d H:i" }}</small>
+                    </div>
+                    <p class="mt-2 mb-0">{{ review.content }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-chat-square-text display-4"></i>
+                <p class="mt-2">暂无评价</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

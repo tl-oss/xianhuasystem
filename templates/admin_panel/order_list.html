@@ -1,0 +1,75 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}订单管理 - 鲜花商城管理后台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt"></i> 订单管理</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_panel:order_list' %}" class="btn btn-outline-secondary {% if not request.GET.status %}active{% endif %}">全部</a>
+        <a href="{% url 'admin_panel:order_list' %}?status=pending" class="btn btn-outline-warning {% if request.GET.status == 'pending' %}active{% endif %}">待处理</a>
+        <a href="{% url 'admin_panel:order_list' %}?status=confirmed" class="btn btn-outline-info {% if request.GET.status == 'confirmed' %}active{% endif %}">已确认</a>
+        <a href="{% url 'admin_panel:order_list' %}?status=shipped" class="btn btn-outline-primary {% if request.GET.status == 'shipped' %}active{% endif %}">已发货</a>
+        <a href="{% url 'admin_panel:order_list' %}?status=completed" class="btn btn-outline-success {% if request.GET.status == 'completed' %}active{% endif %}">已完成</a>
+        <a href="{% url 'admin_panel:order_list' %}?status=cancelled" class="btn btn-outline-secondary {% if request.GET.status == 'cancelled' %}active{% endif %}">已取消</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>订单号</th>
+                        <th>用户</th>
+                        <th>金额</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>下单时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.order_no }}</td>
+                        <td>{{ order.user.username }}</td>
+                        <td>¥{{ order.total_amount }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if order.order_type == 'normal' %}bg-info
+                                {% else %}bg-warning{% endif %}">
+                                {{ order.get_order_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if order.status == 'pending' %}bg-warning
+                                {% elif order.status == 'confirmed' %}bg-info
+                                {% elif order.status == 'shipped' %}bg-primary
+                                {% elif order.status == 'completed' %}bg-success
+                                {% else %}bg-secondary{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'admin_panel:order_detail' order.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-receipt display-4"></i>
+            <p class="mt-2">暂无订单</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

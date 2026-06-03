@@ -1,0 +1,173 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}数据概览 - 鲜花商城管理后台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> 数据概览</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">总订单数</p>
+                        <h3 class="mb-0">{{ total_orders }}</h3>
+                    </div>
+                    <div class="text-primary">
+                        <i class="bi bi-receipt display-6"></i>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    今日 {{ orders_today }} 单 | 近7天 {{ orders_last_7 }} 单
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">总销售额</p>
+                        <h3 class="mb-0">¥{{ total_sales|default:0 }}</h3>
+                    </div>
+                    <div class="text-success">
+                        <i class="bi bi-currency-yen display-6"></i>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    今日 ¥{{ sales_today|default:0 }} | 近7天 ¥{{ sales_last_7|default:0 }}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">注册用户</p>
+                        <h3 class="mb-0">{{ total_users }}</h3>
+                    </div>
+                    <div class="text-warning">
+                        <i class="bi bi-people display-6"></i>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    商城会员总数
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">商品总数</p>
+                        <h3 class="mb-0">{{ total_flowers }}</h3>
+                    </div>
+                    <div class="text-info">
+                        <i class="bi bi-flower3 display-6"></i>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    上架商品数量
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> 最近订单</h5>
+                <a href="{% url 'admin_panel:order_list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>订单号</th>
+                                <th>用户</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><a href="{% url 'admin_panel:order_detail' order.id %}">{{ order.order_no }}</a></td>
+                                <td>{{ order.user.username }}</td>
+                                <td>¥{{ order.total_amount }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if order.status == 'pending' %}bg-warning
+                                        {% elif order.status == 'confirmed' %}bg-info
+                                        {% elif order.status == 'shipped' %}bg-primary
+                                        {% elif order.status == 'completed' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at|date:"m-d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">暂无订单</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> 热销商品</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for flower in top_flowers %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-primary me-2">{{ forloop.counter }}</span>
+                            <div>
+                                <p class="mb-0 small fw-bold">{{ flower.name|truncatechars:15 }}</p>
+                                <small class="text-muted">销量: {{ flower.total_sold|default:0 }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted">暂无数据</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> 分类销售</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for category in category_sales %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ category.name }}</span>
+                        <span class="badge bg-success rounded-pill">{{ category.sales_count }} 单</span>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted">暂无数据</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

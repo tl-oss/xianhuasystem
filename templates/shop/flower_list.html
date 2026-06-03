@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}商品列表 - 鲜花商城{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-list"></i> 商品分类</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="sidebar-category px-3">
+                        <a href="{% url 'shop:flower_list' %}" class="{% if not current_category %}active fw-bold{% endif %}">
+                            全部商品
+                        </a>
+                    </div>
+                    {% for category in categories %}
+                    <div class="sidebar-category px-3">
+                        <a href="{% url 'shop:flower_list' %}?category={{ category.id }}" 
+                           class="{% if current_category == category.id %}active fw-bold{% endif %}">
+                            {{ category.name }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            {% if keyword %}
+            <div class="alert alert-info">
+                <i class="bi bi-search"></i> 搜索关键词：<strong>{{ keyword }}</strong>
+                <span class="text-muted">（共找到 {{ flowers|length }} 个结果）</span>
+            </div>
+            {% endif %}
+
+            {% if flowers %}
+            <div class="row g-4">
+                {% for flower in flowers %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        {% if flower.image %}
+                        <img src="{{ flower.image.url }}" class="card-img-top" alt="{{ flower.name }}">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-flower3 display-1 text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ flower.name }}</h5>
+                            <p class="card-text text-muted small">{{ flower.category.name }}</p>
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-box"></i> 库存：{{ flower.stock }}
+                                <span class="ms-2"><i class="bi bi-fire"></i> 销量：{{ flower.sales }}</span>
+                            </p>
+                            <p class="price mt-auto">¥{{ flower.price }}</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'shop:flower_detail' flower.id %}" class="btn btn-success">
+                                    查看详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-flower2"></i>
+                <h4>暂无商品</h4>
+                <p>该分类下暂无商品，请稍后再来查看</p>
+                <a href="{% url 'shop:home' %}" class="btn btn-success">返回首页</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

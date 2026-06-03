@@ -1,0 +1,74 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}商品管理 - 鲜花商城管理后台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-flower3"></i> 商品管理</h2>
+    <a href="{% url 'admin_panel:flower_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> 添加商品
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if flowers %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>图片</th>
+                        <th>商品名称</th>
+                        <th>分类</th>
+                        <th>价格</th>
+                        <th>库存</th>
+                        <th>销量</th>
+                        <th>推荐</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for flower in flowers %}
+                    <tr>
+                        <td>
+                            {% if flower.image %}
+                            <img src="{{ flower.image.url }}" style="width: 60px; height: 60px; object-fit: cover;" class="rounded">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="width: 60px; height: 60px;">
+                                <i class="bi bi-flower3 text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ flower.name }}</td>
+                        <td>{{ flower.category.name }}</td>
+                        <td>¥{{ flower.price }}</td>
+                        <td>{{ flower.stock }}</td>
+                        <td>{{ flower.sales }}</td>
+                        <td>
+                            {% if flower.is_featured %}
+                            <span class="badge bg-success">是</span>
+                            {% else %}
+                            <span class="badge bg-secondary">否</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_panel:flower_edit' flower.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                            <a href="{% url 'admin_panel:flower_delete' flower.id %}" class="btn btn-sm btn-outline-danger confirm-delete">
+                                <i class="bi bi-trash"></i> 删除
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-flower3 display-4"></i>
+            <p class="mt-2">暂无商品，请添加商品</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

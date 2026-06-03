@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}首页 - 鲜花商城{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-3"><i class="bi bi-flower1"></i> 欢迎来到鲜花商城</h1>
+        <p class="lead mb-4">精选优质鲜花，为您传递每一份美好与祝福</p>
+        <a href="{% url 'shop:flower_list' %}" class="btn btn-light btn-lg">
+            <i class="bi bi-shop"></i> 立即选购
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    {% if featured_flowers %}
+    <section class="mb-5">
+        <h2 class="text-center mb-4">
+            <i class="bi bi-star-fill text-warning"></i> 推荐商品
+        </h2>
+        <div class="row g-4">
+            {% for flower in featured_flowers %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="card h-100">
+                    {% if flower.image %}
+                    <img src="{{ flower.image.url }}" class="card-img-top" alt="{{ flower.name }}">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-flower3 display-1 text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ flower.name }}</h5>
+                        <p class="card-text text-muted small">{{ flower.category.name }}</p>
+                        <p class="price mt-auto">¥{{ flower.price }}</p>
+                        <a href="{% url 'shop:flower_detail' flower.id %}" class="btn btn-success btn-sm">
+                            查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if latest_flowers %}
+    <section class="mb-5">
+        <h2 class="text-center mb-4">
+            <i class="bi bi-clock-history text-info"></i> 最新上架
+        </h2>
+        <div class="row g-4">
+            {% for flower in latest_flowers %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="card h-100">
+                    {% if flower.image %}
+                    <img src="{{ flower.image.url }}" class="card-img-top" alt="{{ flower.name }}">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-flower3 display-1 text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ flower.name }}</h5>
+                        <p class="card-text text-muted small">{{ flower.category.name }}</p>
+                        <p class="price mt-auto">¥{{ flower.price }}</p>
+                        <a href="{% url 'shop:flower_detail' flower.id %}" class="btn btn-success btn-sm">
+                            查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="mb-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <i class="bi bi-truck display-4 text-success mb-3"></i>
+                    <h5>新鲜配送</h5>
+                    <p class="text-muted">当日新鲜花材，快速配送</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                    <h5>品质保证</h5>
+                    <p class="text-muted">严选优质鲜花，品质保障</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <i class="bi bi-heart display-4 text-success mb-3"></i>
+                    <h5>贴心服务</h5>
+                    <p class="text-muted">7x12小时客服在线服务</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

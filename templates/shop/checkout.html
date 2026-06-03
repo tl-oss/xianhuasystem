@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}结算 - 鲜花商城{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4"><i class="bi bi-credit-card"></i> 确认订单</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">收货信息</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">订单类型</label>
+                            <div>
+                                {% for radio in form.order_type %}
+                                <div class="form-check form-check-inline">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.receiver_name.label }}</label>
+                                {{ form.receiver_name }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.receiver_phone.label }}</label>
+                                {{ form.receiver_phone }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.receiver_address.label }}</label>
+                            {{ form.receiver_address }}
+                        </div>
+
+                        <div class="mb-3" id="reservation-date-field">
+                            <label class="form-label">{{ form.reservation_date.label }}</label>
+                            {{ form.reservation_date }}
+                            <small class="text-muted">预订订单请选择配送日期</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.remark.label }}</label>
+                            {{ form.remark }}
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> 提交订单
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">订单商品</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in cart_items %}
+                    <div class="d-flex align-items-center py-2 border-bottom">
+                        {% if item.flower.image %}
+                        <img src="{{ item.flower.image.url }}" style="width: 50px; height: 50px; object-fit: cover;" class="me-2 rounded">
+                        {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center me-2 rounded" style="width: 50px; height: 50px;">
+                            <i class="bi bi-flower3 text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <p class="mb-0 small">{{ item.flower.name }}</p>
+                            <small class="text-muted">¥{{ item.flower.price }} × {{ item.quantity }}</small>
+                        </div>
+                        <span class="fw-bold">¥{{ item.subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <span>商品总计：</span>
+                        <span>¥{{ total }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h5>应付金额：</h5>
+                        <h5 class="text-danger">¥{{ total }}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const orderTypeRadios = document.querySelectorAll('input[name="order_type"]');
+    const reservationField = document.getElementById('reservation-date-field');
+    
+    function toggleReservationField() {
+        const selectedType = document.querySelector('input[name="order_type"]:checked').value;
+        reservationField.style.display = selectedType === 'reservation' ? 'block' : 'none';
+    }
+    
+    orderTypeRadios.forEach(radio => {
+        radio.addEventListener('change', toggleReservationField);
+    });
+    
+    toggleReservationField();
+});
+</script>
+{% endblock %}
